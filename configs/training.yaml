@@ -1,0 +1,85 @@
+data:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  timestamp_col: timestamp
+  label_col: failure_within_horizon
+  failure_timestamps_csv: data/raw/failure_events.csv
+  train_split: 0.70
+  val_split: 0.15
+  test_split: 0.15
+  failure_lead_time_days: 240
+  lead_time_buckets:
+    short:  [30, 60]
+    medium: [60, 120]
+    long:   [120, 240]
+
+preprocessing:
+  missing_value_strategy: forward_fill
+  max_gap_seconds: 300
+  outlier_method: zscore
+  outlier_sigma: 3.5
+  normalization: minmax
+  sensor_dropout_fill: interpolate
+
+xgboost:
+  n_estimators: 900
+  max_depth: 8
+  learning_rate: 0.018
+  subsample: 0.82
+  colsample_bytree: 0.65
+  min_child_weight: 4
+  reg_alpha: 0.12
+  reg_lambda: 1.2
+  gamma: 0.05
+  scale_pos_weight: auto
+  early_stopping_rounds: 60
+  eval_metric: aucpr
+  tree_method: hist
+  random_state: 42
+
+lstm:
+  hidden_size: 192
+  num_layers: 2
+  dropout: 0.28
+  bidirectional: true
+  use_layer_norm: true
+  sequence_length: 168
+  batch_size: 64
+  learning_rate: 0.0008
+  weight_decay: 0.00008
+  max_epochs: 120
+  patience: 18
+  scheduler: cosine
+  warmup_epochs: 5
+  grad_clip: 1.0
+
+ensemble:
+  method: weighted_average
+  platt_scaling: true
+  optimize_weights: true
+  target_precision: 0.90
+  default_weights:
+    xgboost: 0.55
+    lstm: 0.45
+
+training:
+  cv_folds: 5
+  class_balance: scale_pos_weight
+  seed: 42
+  num_workers: 4
+  checkpoint_dir: models/saved
+  save_best_only: true
+
+optuna:
+  n_trials: 150
+  timeout_hours: 10
+  pruner: median
+  n_startup_trials: 15
+  sampler: tpe
+  direction: maximize
+  metric: f1
+
+logging:
+  level: INFO
+  format: "%(asctime)s  %(name)s  %(levelname)s  %(message)s"
+  log_dir: logs
