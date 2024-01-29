@@ -1,0 +1,73 @@
+sensor_columns:
+  - rpm
+  - oil_pressure
+  - coolant_temp
+  - exhaust_temp
+  - vibration
+  - fuel_flow
+
+required_columns:
+  - timestamp
+  - rpm
+  - oil_pressure
+  - coolant_temp
+  - exhaust_temp
+  - vibration
+  - fuel_flow
+
+# Physical operating bounds for schema validation
+sensor_bounds:
+  rpm:          [0, 1200]
+  oil_pressure: [0, 12]
+  coolant_temp: [20, 120]
+  exhaust_temp: [100, 700]
+  vibration:    [0, 50]
+  fuel_flow:    [0, 400]
+
+rolling:
+  windows_seconds: [60, 300, 3600, 86400]
+  statistics:
+    - mean
+    - std
+    - skew
+    - kurtosis
+    - min
+    - max
+    - range
+  min_periods_ratio: 0.5
+  rate_of_change_windows: [60, 300, 3600]
+  lag_steps: [6, 36, 360, 8640]
+
+spectral:
+  sampling_interval_seconds: 10
+  welch_nperseg: 360
+  welch_noverlap: 180
+  n_dominant_freqs: 5
+  peak_prominence: 0.05
+  frequency_bands:
+    idle:      [0.000, 0.005]
+    low:       [0.005, 0.020]
+    mid:       [0.020, 0.060]
+    high:      [0.060, 0.120]
+    very_high: [0.120, 0.500]
+
+changepoint:
+  cusum:
+    threshold: 4.5
+    drift: 0.8
+    reset_on_alarm: true
+  pelt:
+    model: rbf
+    min_size: 30
+    jump: 5
+    penalty: bic
+  rolling_zscore:
+    window_seconds: 3600
+    threshold: 3.2
+
+cross_sensor:
+  pairs: auto
+  max_lag_steps: 60
+  rolling_corr_window: 360
+  min_correlation_abs: 0.15
+  include_self_lag: false
