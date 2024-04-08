@@ -1,0 +1,24 @@
+drift:
+  reference_window_days: 30
+  current_window_days: 7
+  check_interval_hours: 24
+  psi_threshold: 0.20
+  psi_bins: 10
+  ks_alpha: 0.05
+  drift_feature_fraction: 0.20
+  retrain_trigger_pct: 0.15
+
+alerting:
+  cooldown_hours: 6
+  channels:
+    - log
+  severity_levels:
+    warning:  { psi_min: 0.10, psi_max: 0.20 }
+    critical: { psi_min: 0.20, psi_max: 999.0 }
+  alert_log_path: logs/alerts.jsonl
+
+prediction_monitoring:
+  rolling_precision_window: 200
+  low_precision_threshold: 0.80
+  high_miss_rate_threshold: 0.25
+  check_interval_predictions: 500
