@@ -366,3 +366,4 @@ class LSTMFailurePredictor:
                 total += loss.item()
                 n += 1
         return total / max(n, 1)
+
