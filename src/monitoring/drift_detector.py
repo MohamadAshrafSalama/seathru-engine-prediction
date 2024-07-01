@@ -221,3 +221,4 @@ class DriftDetector:
             )
 
         return global_drift, summary
+
